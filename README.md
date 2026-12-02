@@ -9,6 +9,28 @@ pio run                  # build
 pio run -t upload        # flash over SWIO with a WCH-LinkE
 ```
 
+### Flashing from the KeiMesh board (no WCH-LinkE)
+
+`flasher/` is a temporary nRF52840 firmware for the KeiMesh board. With JP1 fitted, P1.06 connects to the keypad's SWIO pin. The flasher programs the keypad over that pin and then hands the board back to the bootloader. Meshtastic's settings, node database and keys survive.
+
+```sh
+cd flasher
+pio run    # builds the keypad firmware too and embeds it
+```
+
+1. Double-tap reset on the Pro Micro. A USB drive appears.
+2. Copy `flasher/.pio/build/keimesh_flasher/keimesh-keypad-flasher.uf2` onto it.
+3. The flasher power-cycles the keypad, writes it and verifies it. The LED blinks while it writes.
+4. On success, the LED stays on and after 3 s the board restarts into the USB drive by itself. Copy the Meshtastic UF2 back on.
+
+If it fails, the LED blinks fast. Press the scroll wheel to retry, or hold it for 2 s to get the USB drive back. The reason is printed on the USB serial port at 115200 baud.
+
+**Why the settings are safe:** the bootloader only rewrites the flash pages a UF2 file contains. The flasher is about 60 KB, starts at `0x26000`, and its build fails if the image would reach `0xEA000`. Meshtastic keeps its data from `0xEA000` up.
+
+**Pull-up:** the flasher uses the nRF's internal pull-up on SWIO and works out the read timing at start-up. If it can't connect, fit a 4.7–10 kΩ pull-up from SWIO to 3.3 V.
+
+**Embedding a different image:** set `custom_keypad_bin` in `flasher/platformio.ini`.
+
 ## Pins
 
 Pins are set in `include/config.h` and match the KeiMesh V0.1 schematic:
