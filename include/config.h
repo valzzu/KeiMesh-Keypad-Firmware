@@ -36,4 +36,3 @@ typedef struct {
 
 #define DEFAULT_TAP_TIMEOUT_MS 1000
 #define DEFAULT_LONG_PRESS_MS 600
-#define NAV_REPEAT_MS 200
