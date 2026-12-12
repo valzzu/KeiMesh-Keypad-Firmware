@@ -108,6 +108,9 @@ int main(void)
             int_pin_update();
             IWDG_ReloadCounter();
         }
-        __WFI();
+        // No sleep. With the core in wfi the CH32V003's I2C slave misbehaves: the register byte
+        // of a write lands in DATAR with no RXNE, so reads answer from the previous register,
+        // and sleeping only while the bus is idle still stalls the bus now and then. (The SDK's
+        // __WFI() is no better: it sleeps with interrupts masked until an event.)
     }
 }

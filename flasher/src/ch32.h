@@ -32,6 +32,24 @@ Ch32Result ch32HaltAndReset(uint32_t *chipId);
 Ch32Result ch32WritePage(uint32_t addr, const uint8_t *data);
 
 Ch32Result ch32ReadWord(uint32_t addr, uint32_t *value);
+// Writes a peripheral or RAM word of the halted target (not flash).
+Ch32Result ch32WriteWord(uint32_t addr, uint32_t value);
 
 // Resets the target and lets it run.
 void ch32Run();
+
+// Halts the running core where it is, without a reset. Reports DMSTATUS from before the halt.
+Ch32Result ch32Halt(uint32_t *statusBefore);
+
+// Lets a halted core carry on. Only safe if nothing but ch32ReadCpuReg ran while it was halted:
+// ch32ReadWord borrows s0, s1 and a0-a3.
+void ch32Resume();
+
+// Reads a CPU register of the halted core: a CSR number (0x7b1 = dpc), or 0x1000 + n for xn.
+Ch32Result ch32ReadCpuReg(uint16_t regno, uint32_t *value);
+Ch32Result ch32WriteCpuReg(uint16_t regno, uint32_t value);
+
+// Saves and puts back the registers ch32ReadWord borrows, so a halted core can be inspected and
+// then resumed.
+Ch32Result ch32SaveRegs();
+Ch32Result ch32RestoreRegs();
