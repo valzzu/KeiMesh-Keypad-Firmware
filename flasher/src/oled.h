@@ -8,6 +8,7 @@
 #define OLED_H 64
 #define OLED_CHAR_W 6
 #define OLED_LINE_H 9
+#define OLED_MARGIN 3 // left and right text inset; a 21-character line still fits
 
 // Probes 0x3C/0x3D and initialises the panel. Call with the bus up and the rail powered.
 // The frame buffer is kept, so after a power cycle the next flush redraws it all.

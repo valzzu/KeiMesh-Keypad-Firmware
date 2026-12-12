@@ -126,12 +126,12 @@ static void drawFlashScreen()
     oledClear();
     oledTitle("Flash keypad", right);
     for (int i = 0; i < fl.count; i++)
-        oledText(0, 11 + i * OLED_LINE_H, fl.lines[i]);
+        oledText(OLED_MARGIN, 11 + i * OLED_LINE_H, fl.lines[i]);
     if (fl.result[0]) {
-        oledText(0, 47, fl.result);
-        oledText(0, 56, outcome == DONE ? "push: keypad test" : "push: menu");
+        oledText(OLED_MARGIN, 47, fl.result);
+        oledText(OLED_MARGIN, 56, outcome == DONE ? "push: keypad test" : "push: menu");
     } else if (fl.barPercent >= 0) {
-        oledTextf(0, 47, true, "%-15s%3d%%", fl.barLabel, fl.barPercent);
+        oledTextf(OLED_MARGIN, 47, true, "%-15s%3d%%", fl.barLabel, fl.barPercent);
         oledFrame(0, 56, OLED_W, 8);
         oledFill(2, 58, (OLED_W - 4) * fl.barPercent / 100, 4, true);
     }
@@ -346,9 +346,9 @@ static void drawMenu()
         int y = 9 + i * 8;
         if (i == menuSel) {
             oledFill(0, y, OLED_W, 8, true);
-            oledText(3, y, MENU_LABELS[i], false);
+            oledText(OLED_MARGIN, y, MENU_LABELS[i], false);
         } else {
-            oledText(3, y, MENU_LABELS[i]);
+            oledText(OLED_MARGIN, y, MENU_LABELS[i]);
         }
     }
     oledFlush();
@@ -369,8 +369,8 @@ static void rebootToUf2()
     if (haveDisplay) {
         oledClear();
         oledTitle("USB drive");
-        oledText(0, 20, "Rebooting into the");
-        oledText(0, 29, "UF2 bootloader...");
+        oledText(OLED_MARGIN, 20, "Rebooting into the");
+        oledText(OLED_MARGIN, 29, "UF2 bootloader...");
         oledFlush();
     }
     Serial.flush();
@@ -520,7 +520,7 @@ static void drawTest()
 
     // 4x3 grid in the keypad's layout; pressed keys light up
     for (int k = 0; k < 12; k++) {
-        int x = (k % 3) * 21, y = 11 + (k / 3) * 11;
+        int x = OLED_MARGIN + (k % 3) * 21, y = 11 + (k / 3) * 11;
         bool down = kp.ack && (kp.keys & (1u << k));
         const char *label = KEY_LABELS[k];
         int tx = x + (20 - (int)strlen(label) * OLED_CHAR_W) / 2 + 1;
@@ -533,7 +533,7 @@ static void drawTest()
         }
     }
 
-    const int rx = 67;
+    const int rx = OLED_MARGIN + 67;
     if (!kp.ack) {
         oledText(rx, 11, "no answer");
         oledTextf(rx, 20, true, "at 0x%02X", KM_I2C_ADDR);
@@ -561,7 +561,7 @@ static void drawTest()
     size_t len = strlen(kp.text);
     const char *tail = len > LOG_COLS - 1 ? kp.text + len - (LOG_COLS - 1) : kp.text;
     snprintf(line, sizeof(line), "%s_", tail);
-    oledText(0, 56, line);
+    oledText(OLED_MARGIN, 56, line);
     oledFlush();
 }
 
@@ -649,11 +649,11 @@ static void drawWheel()
     pinName(PIN_BUTTON1, nbtn, sizeof(nbtn));
     oledClear();
     oledTitle("Wheel test", "push:back");
-    oledTextf(0, 11, true, "A %s %s %5lu", na, d.a ? "lo" : "hi", (unsigned long)d.edgesA);
-    oledTextf(0, 20, true, "B %s %s %5lu", nb, d.b ? "lo" : "hi", (unsigned long)d.edgesB);
-    oledTextf(0, 29, true, "push %s %s", nbtn, inputButtonHeld() ? "lo" : "hi");
-    oledTextf(0, 38, true, "clicks %+ld", (long)d.detents);
-    oledText(0, 47, "other pins moved:");
+    oledTextf(OLED_MARGIN, 11, true, "A %s %s %5lu", na, d.a ? "lo" : "hi", (unsigned long)d.edgesA);
+    oledTextf(OLED_MARGIN, 20, true, "B %s %s %5lu", nb, d.b ? "lo" : "hi", (unsigned long)d.edgesB);
+    oledTextf(OLED_MARGIN, 29, true, "push %s %s", nbtn, inputButtonHeld() ? "lo" : "hi");
+    oledTextf(OLED_MARGIN, 38, true, "clicks %+ld", (long)d.detents);
+    oledText(OLED_MARGIN, 47, "other pins moved:");
     char line[LOG_COLS + 1] = "";
     size_t used = 0;
     for (size_t i = 0; i < PROBE_COUNT && used + 6 <= LOG_COLS; i++)
@@ -663,7 +663,7 @@ static void drawWheel()
             line[used++] = ' ';
             line[used] = 0;
         }
-    oledText(0, 56, used ? line : "none");
+    oledText(OLED_MARGIN, 56, used ? line : "none");
     oledFlush();
 }
 
@@ -692,13 +692,13 @@ static void drawScan()
     oledClear();
     oledTitle("I2C scan", right);
     if (!scanCount)
-        oledText(0, 11, "nothing found");
+        oledText(OLED_MARGIN, 11, "nothing found");
     for (int i = 0; i < scanCount && i < 5; i++) {
         uint8_t a = scanFound[i];
         const char *name = a == KM_I2C_ADDR ? "keypad" : (a == 0x3C || a == 0x3D) ? (oledIsSh1106() ? "OLED SH1106" : "OLED SSD1306") : "";
-        oledTextf(0, 11 + i * OLED_LINE_H, true, "0x%02X %s", a, name);
+        oledTextf(OLED_MARGIN, 11 + i * OLED_LINE_H, true, "0x%02X %s", a, name);
     }
-    oledText(0, 56, "push: back");
+    oledText(OLED_MARGIN, 56, "push: back");
     oledFlush();
 }
 
@@ -741,8 +741,8 @@ static void drawDebug(const char *status)
     oledClear();
     oledTitle("Keypad debug");
     for (int i = 0; i < dbgCount; i++)
-        oledText(0, 10 + i * 8, dbgLines[i]);
-    oledText(0, 57, status);
+        oledText(OLED_MARGIN, 10 + i * 8, dbgLines[i]);
+    oledText(OLED_MARGIN, 57, status);
     oledFlush();
 }
 
@@ -981,7 +981,7 @@ static void restartKeypad()
     if (haveDisplay) {
         oledClear();
         oledTitle("Restart keypad");
-        oledText(0, 20, "Power-cycling...");
+        oledText(OLED_MARGIN, 20, "Power-cycling...");
         oledFlush();
     }
     railOff();

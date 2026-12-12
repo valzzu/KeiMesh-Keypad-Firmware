@@ -181,9 +181,9 @@ void oledTextf(int x, int y, bool on, const char *fmt, ...)
 void oledTitle(const char *title, const char *right)
 {
     oledFill(0, 0, OLED_W, 9, true);
-    oledText(1, 1, title, false);
-    if (right)
-        oledText(OLED_W - 1 - (int)strlen(right) * OLED_CHAR_W, 1, right, false);
+    oledText(OLED_MARGIN, 1, title, false);
+    if (right) // the glyphs' blank last column hangs into the margin
+        oledText(OLED_W - OLED_MARGIN + 1 - (int)strlen(right) * OLED_CHAR_W, 1, right, false);
 }
 
 void oledFlush()
