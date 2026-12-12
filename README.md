@@ -20,10 +20,29 @@ pio run    # builds the keypad firmware too and embeds it
 
 1. Double-tap reset on the Pro Micro. A USB drive appears.
 2. Copy `flasher/.pio/build/keimesh_flasher/keimesh-keypad-flasher.uf2` onto it.
-3. The flasher power-cycles the keypad, writes it and verifies it. The LED blinks while it writes.
-4. On success, the LED stays on and after 3 s the board restarts into the USB drive by itself. Copy the Meshtastic UF2 back on.
+3. The flasher opens its menu with **Flash keypad** selected. Nothing is written yet. Push the scroll wheel to power-cycle the keypad, write it and verify it. The OLED shows each step and a progress bar.
+4. On success, push the wheel to open the keypad test. Push again for the menu.
+5. Pick **Reboot to USB drive** and copy the Meshtastic UF2 back on.
 
-If it fails, the LED blinks fast. Press the scroll wheel to retry, or hold it for 2 s to get the USB drive back. The reason is printed on the USB serial port at 115200 baud.
+Turn the wheel (or hold the push for 1 s) to move through the menu, and push it to select:
+
+| Item                | What it does |
+| ------------------- | ------------ |
+| Flash keypad        | Flashes and verifies the keypad |
+| Keypad test         | Reads the keypad over I2C like Meshtastic does. Shows its ID and version, lights each key in a 4x3 grid while it is held, shows the last key code, shift/caps state, and the text typed so far |
+| Wheel test          | Shows the wheel's A/B/push levels and edge counts, the clicks decoded, and any other free Pro Micro pad that changes level while you turn it |
+| I2C scan            | Lists every address that answers, refreshed every second |
+| Keypad debug        | Boots the keypad, halts it over SWIO and logs its PC, trap cause, reset flags and clock/GPIO/I2C registers, then checks SDA and SCL continuity in both directions (nRF drives and CH32 reads, then the reverse), resumes it and probes it again. The full report goes to the serial port |
+| Restart keypad      | Power-cycles the 3.3 V rail, then opens the keypad test |
+| Reboot to USB drive | Restarts into the UF2 bootloader |
+
+The reason for a failure is shown on screen and printed on the USB serial port at 115200 baud, along with every key the test receives.
+
+Without a display the LED blinks slowly until you press the scroll wheel, which starts the flash. On success the LED stays on and after 3 s the board restarts into the USB drive by itself. If it fails, the LED blinks fast. Press the scroll wheel to retry. Holding it for 2 s gets the USB drive back at any point.
+
+The flasher also takes one-letter commands on the serial port: `f` flash, `d` keypad debug, `t` keypad test (logs every change in which keys are held), `z` I2C stress test (1500 reads of registers with known contents, counting wrong answers), `s` I2C scan, `u` reboot to the USB drive.
+
+The serial log is kept in RAM and replayed whenever a terminal opens the port, so you can connect after the fact and still see the whole run.
 
 **Why the settings are safe:** the bootloader only rewrites the flash pages a UF2 file contains. The flasher is about 60 KB, starts at `0x26000`, and its build fails if the image would reach `0xEA000`. Meshtastic keeps its data from `0xEA000` up.
 

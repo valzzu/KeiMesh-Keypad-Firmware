@@ -369,3 +369,82 @@ void ch32Run()
     delay(10);
     resetState();
 }
+
+Ch32Result ch32Halt(uint32_t *statusBefore)
+{
+    uint32_t status = 0;
+    if (!swioRead(DM_STATUS, &status))
+        return CH32_NO_RESPONSE;
+    if (statusBefore)
+        *statusBefore = status;
+    swioWrite(DM_CONTROL, DMCONTROL_HALTREQ | DMCONTROL_ACTIVE);
+    swioWrite(DM_CONTROL, DMCONTROL_HALTREQ | DMCONTROL_ACTIVE);
+    for (int i = 0; i < 100 && !(status & DMSTATUS_ALLHALTED); i++)
+        if (!swioRead(DM_STATUS, &status))
+            return CH32_NO_RESPONSE;
+    resetState();
+    if (!(status & DMSTATUS_ALLHALTED))
+        return CH32_NOT_HALTED;
+    swioWrite(DM_ABSTRACTCS, 0x08000700); // clear stale command errors
+    return CH32_OK;
+}
+
+void ch32Resume()
+{
+    swioWrite(DM_ABSTRACTAUTO, 0);
+    swioWrite(DM_CONTROL, DMCONTROL_RESUMEREQ | DMCONTROL_ACTIVE);
+    resetState();
+}
+
+Ch32Result ch32ReadCpuReg(uint16_t regno, uint32_t *value)
+{
+    swioWrite(DM_ABSTRACTAUTO, 0);
+    progState = PROG_NONE; // the read program relies on autoexec, which is now off
+    swioWrite(DM_COMMAND, 0x00220000UL | regno); // access register, 32 bit, transfer, read
+    Ch32Result r = waitForDoneOp();
+    if (r != CH32_OK)
+        return r;
+    return swioRead(DM_DATA0, value) ? CH32_OK : CH32_NO_RESPONSE;
+}
+
+Ch32Result ch32WriteCpuReg(uint16_t regno, uint32_t value)
+{
+    swioWrite(DM_ABSTRACTAUTO, 0);
+    progState = PROG_NONE;
+    swioWrite(DM_DATA0, value);
+    swioWrite(DM_COMMAND, 0x00230000UL | regno); // access register, 32 bit, transfer, write
+    return waitForDoneOp();
+}
+
+#define SAVED_FIRST 8 // s0, s1, a0..a3 (x8..x13)
+#define SAVED_COUNT 6
+static uint32_t savedRegs[SAVED_COUNT];
+
+Ch32Result ch32SaveRegs()
+{
+    for (int i = 0; i < SAVED_COUNT; i++) {
+        Ch32Result r = ch32ReadCpuReg(0x1000 + SAVED_FIRST + i, &savedRegs[i]);
+        if (r != CH32_OK)
+            return r;
+    }
+    return CH32_OK;
+}
+
+Ch32Result ch32RestoreRegs()
+{
+    for (int i = 0; i < SAVED_COUNT; i++) {
+        Ch32Result r = ch32WriteCpuReg(0x1000 + SAVED_FIRST + i, savedRegs[i]);
+        if (r != CH32_OK)
+            return r;
+    }
+    progRegsLoaded = false;
+    return CH32_OK;
+}
+
+Ch32Result ch32WriteWord(uint32_t addr, uint32_t value)
+{
+    Ch32Result r = writeWord(addr, value);
+    if (r != CH32_OK)
+        return r;
+    return waitForDoneOp();
+}

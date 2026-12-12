@@ -25,6 +25,8 @@ extern "C" {
 #define PIN_3V3_EN (0 + 13)  // P0.13, switched 3.3 V that powers the keypad
 #define PIN_SWIO (32 + 6)    // P1.06, to CH32V003 PD1 (SWIO) through JP1
 #define PIN_BUTTON1 (32 + 2) // P1.02, scroll wheel push, active low
+#define PIN_ENCODER_A (32 + 1) // P1.01, scroll wheel CCW, active low
+#define PIN_ENCODER_B (32 + 7) // P1.07, scroll wheel CW, active low
 
 // Required by the core even though the flasher never opens them
 #define PIN_SERIAL1_TX (0 + 20)
