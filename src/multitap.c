@@ -19,9 +19,11 @@ static const char *const tapCycle[MATRIX_KEYS] = {
     "#*@+=&%$<>\\" // #*@+
 };
 
-// Held keys: 2/4/5/6/8 form a D-pad, DEL cancels, # cycles shift.
+// Held keys: 2/4/5/6/8 form a D-pad, DEL cancels, # cycles shift. The rest have no hold
+// action: held, they act as a tap on release (digits are in the tap cycles).
 static const uint8_t longAction[MATRIX_KEYS] = {
-    '1', KM_KEY_UP, '3', KM_KEY_LEFT, KM_KEY_ENTER, KM_KEY_RIGHT, '7', KM_KEY_DOWN, '9', KM_KEY_ESC, '0', ACTION_SHIFT,
+    KM_KEY_NONE, KM_KEY_UP,   KM_KEY_NONE, KM_KEY_LEFT, KM_KEY_ENTER, KM_KEY_RIGHT,
+    KM_KEY_NONE, KM_KEY_DOWN, KM_KEY_NONE, KM_KEY_ESC,  KM_KEY_NONE,  ACTION_SHIFT,
 };
 
 static MultitapEmitFn emitFn;
@@ -31,7 +33,6 @@ static uint16_t longPressMs = DEFAULT_LONG_PRESS_MS;
 
 static uint8_t heldKey = KEY_NONE;
 static uint32_t heldSince;
-static uint32_t lastRepeat;
 static uint8_t longFired;
 static uint8_t continueCycle;
 
@@ -49,11 +50,6 @@ static uint8_t cycle_len(uint8_t key)
     while (tapCycle[key][n])
         n++;
     return n;
-}
-
-static uint8_t is_nav(uint8_t code)
-{
-    return code >= KM_KEY_LEFT && code <= KM_KEY_RIGHT;
 }
 
 static uint8_t char_for(uint8_t key, uint8_t idx)
@@ -148,13 +144,10 @@ void multitap_tick(uint32_t now)
 {
     if (heldKey != KEY_NONE) {
         uint32_t held = now - heldSince;
-        if (!longFired && held >= longPressMs) {
+        // One action per hold, no repeat: release and hold again for the next.
+        if (!longFired && longAction[heldKey] != KM_KEY_NONE && held >= longPressMs) {
             longFired = 1;
-            lastRepeat = now;
             do_long(heldKey);
-        } else if (longFired && is_nav(longAction[heldKey]) && (uint32_t)(now - lastRepeat) >= NAV_REPEAT_MS) {
-            lastRepeat = now;
-            emitFn(longAction[heldKey]);
         }
         return; // a held key keeps its composition open
     }

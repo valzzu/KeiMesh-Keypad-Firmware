@@ -68,22 +68,23 @@ Rows are inputs with pull-ups, and columns are open-drain outputs. No diodes are
 
 | Key    | Tap cycles through   | Hold           |
 | ------ | -------------------- | -------------- |
-| .,?!1  | `.,?!1-'":;()/`      | `1`            |
+| .,?!1  | `.,?!1-'":;()/`      | -              |
 | abc2   | `abc2`               | Up             |
-| def3   | `def3`               | `3`            |
+| def3   | `def3`               | -              |
 | ghi4   | `ghi4`               | Left           |
 | jkl5   | `jkl5`               | Enter          |
 | mno6   | `mno6`               | Right          |
-| pqrs7  | `pqrs7`              | `7`            |
+| pqrs7  | `pqrs7`              | -              |
 | tuv8   | `tuv8`               | Down           |
-| wxyz9  | `wxyz9`              | `9`            |
+| wxyz9  | `wxyz9`              | -              |
 | DEL    | Backspace            | Esc            |
-| _0     | space, `0`, `_`      | `0`            |
+| _0     | space, `0`, `_`      | -              |
 | #*@+   | `#*@+=&%$<>\`        | Shift: off → next letter → caps lock |
 
 - Each tap of the same key within 1 s replaces the last character: the keypad sends a backspace followed by the next character.
 - The character is locked in when 1 s passes or you press a different key.
-- Holding a direction key repeats it every 200 ms.
+- A hold sends its action once and does not repeat. Release and hold again for the next step.
+- Keys with no hold action (1, 3, 7, 9, 0) act as a normal tap when held. Digits are in their tap cycles.
 
 ## I2C protocol
 
