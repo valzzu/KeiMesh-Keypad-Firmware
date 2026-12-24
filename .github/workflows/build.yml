@@ -1,4 +1,4 @@
-# Builds the keypad firmware and the nRF52 flasher on every push to main and every pull
+# Builds the keypad firmware and the nRF52 flasher on every push to main or develop and every pull
 # request. Publishing a GitHub release builds its tag and attaches the files to it. The
 # workflow can also be run by hand with a tag: it builds that tag and attaches the files to
 # its release, creating the release if there isn't one yet.
@@ -6,7 +6,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
   release:
     types: [published]
