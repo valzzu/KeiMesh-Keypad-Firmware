@@ -1,19 +1,20 @@
-# Builds the keypad firmware and the nRF52 flasher on every push to main, every tag and
-# every pull request. A release is published when a tag is pushed, or when this workflow
-# is run by hand with a version filled in.
+# Builds the keypad firmware and the nRF52 flasher on every push to main and every pull
+# request. Publishing a GitHub release builds its tag and attaches the files to it. The
+# workflow can also be run by hand with a tag: it builds that tag and attaches the files to
+# its release, creating the release if there isn't one yet.
 name: Build
 
 on:
   push:
     branches: [main]
-    tags: ["*"]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
-      version:
-        description: "Release version to publish, e.g. v1.0.0 (leave empty to only build)"
-        required: false
-        default: ""
+      tag:
+        description: "Tag to build and attach files to, e.g. v1.0.0"
+        required: true
 
 permissions:
   contents: read
@@ -25,6 +26,8 @@ jobs:
       name: ${{ steps.dist.outputs.name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - uses: actions/setup-python@v7
         with:
@@ -57,9 +60,7 @@ jobs:
           path: dist/${{ steps.dist.outputs.name }}/
 
   release:
-    if: >-
-      (github.event_name == 'push' && github.ref_type == 'tag') ||
-      (github.event_name == 'workflow_dispatch' && inputs.version != '')
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -70,24 +71,22 @@ jobs:
           name: ${{ needs.build.outputs.name }}
           path: artifact/${{ needs.build.outputs.name }}
 
-      - name: Publish release
+      - name: Attach files to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          NAME: ${{ needs.build.outputs.name }}
         run: |
-          name="${{ needs.build.outputs.name }}"
-          dir="artifact/$name"
-          (cd artifact && zip -rq -X "../$name.zip" "$name")
-          { echo '```text'; cat "$dir/INSTALL.txt"; echo '```'; } > notes.md
-          # A pushed tag is used as is; a manual run creates the tag on the commit just built
-          gh release create "$VERSION" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "$VERSION" \
-            --notes-file notes.md \
-            --generate-notes \
-            "$name.zip" \
-            "$dir/keimesh-keypad-flasher.uf2" \
-            "$dir/keimesh-keypad.bin" \
-            "$dir/keimesh-keypad.hex" \
-            "$dir/SHA256SUMS"
+          dir="artifact/$NAME"
+          (cd artifact && zip -rq -X "../$NAME.zip" "$NAME")
+          files=("$NAME.zip" "$dir/keimesh-keypad-flasher.uf2" "$dir/keimesh-keypad.bin"
+                 "$dir/keimesh-keypad.hex" "$dir/SHA256SUMS")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Replaces files of the same name if the workflow is run again for this release
+            gh release upload "$TAG" --clobber "${files[@]}"
+          else
+            { echo '```text'; cat "$dir/INSTALL.txt"; echo '```'; } > notes.md
+            gh release create "$TAG" --verify-tag --title "$TAG" \
+              --notes-file notes.md --generate-notes "${files[@]}"
+          fi

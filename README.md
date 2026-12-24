@@ -52,15 +52,11 @@ The serial log is kept in RAM and replayed whenever a terminal opens the port, s
 
 ### Releases
 
-`scripts/make_dist.sh` builds both firmwares and packs them into `dist/<name>.zip`. GitHub Actions runs it on every push to `main`, every new tag and every pull request, and keeps the files as a build artifact. A GitHub release, with the zip, the flasher UF2, and the keypad `.bin`/`.hex` attached, is published in two ways:
+`scripts/make_dist.sh` builds both firmwares and packs them into `dist/<name>.zip`. GitHub Actions runs it on every push to `main` and every pull request, and keeps the files as a build artifact.
 
-- Push a tag. The release is named after it:
+To release, publish a GitHub release (**Releases → Draft a new release**, pick or create a tag such as `v1.0.0`). The workflow builds that tag and attaches the zip, the flasher UF2, the keypad `.bin`/`.hex` and `SHA256SUMS` to the release a minute or so later.
 
-  ```sh
-  git tag v1.0.0 && git push origin v1.0.0
-  ```
-
-- Or open **Actions → Build → Run workflow**, pick the branch, and enter a version such as `v1.0.0`. The workflow builds that commit, tags it, and publishes the release. From the command line: `gh workflow run build.yml -f version=v1.0.0`. Leave the version empty to only build.
+It can also be run by hand for an existing tag: **Actions → Build → Run workflow**, enter the tag, or `gh workflow run build.yml -f tag=v1.0.0`. It builds the tag and attaches the files to its release, replacing any with the same name, and creates the release if there isn't one yet.
 
 ## Pins
 
