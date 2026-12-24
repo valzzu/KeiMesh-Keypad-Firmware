@@ -52,7 +52,7 @@ The serial log is kept in RAM and replayed whenever a terminal opens the port, s
 
 ### Releases
 
-`scripts/make_dist.sh` builds both firmwares and packs them into `dist/<name>.zip`. GitHub Actions runs it on every push to `main` and every pull request, and keeps the files as a build artifact.
+`scripts/make_dist.sh` builds both firmwares and packs them into `dist/<name>.zip`. GitHub Actions runs it on every push to `main` or `develop` and every pull request, and keeps the files as a build artifact.
 
 To release, publish a GitHub release (**Releases → Draft a new release**, pick or create a tag such as `v1.0.0`). The workflow builds that tag and attaches the zip, the flasher UF2, the keypad `.bin`/`.hex` and `SHA256SUMS` to the release a minute or so later.
 
