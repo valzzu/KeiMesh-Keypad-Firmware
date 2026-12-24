@@ -4,6 +4,9 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 ## Git workflow
 
+- **Agents must not push without permission.** Commit locally, then ask before running `git push`,
+  opening a PR, or anything else that changes the remote. Permission covers that one push; ask again
+  next time.
 - **Every change goes to `develop` through a pull request.** Never push directly to `main` or `develop`.
   1. Branch from the latest `origin/develop`: `git fetch && git switch -c <type>/<short-name> origin/develop`.
      Use `feature/`, `fix/`, `docs/` or `ci/` as the prefix.
