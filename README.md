@@ -50,6 +50,18 @@ The serial log is kept in RAM and replayed whenever a terminal opens the port, s
 
 **Embedding a different image:** set `custom_keypad_bin` in `flasher/platformio.ini`.
 
+### Releases
+
+`scripts/make_dist.sh` builds both firmwares and packs them into `dist/<name>.zip`. GitHub Actions runs it on every push to `main`, every new tag and every pull request, and keeps the files as a build artifact. A GitHub release, with the zip, the flasher UF2, and the keypad `.bin`/`.hex` attached, is published in two ways:
+
+- Push a tag. The release is named after it:
+
+  ```sh
+  git tag v1.0.0 && git push origin v1.0.0
+  ```
+
+- Or open **Actions → Build → Run workflow**, pick the branch, and enter a version such as `v1.0.0`. The workflow builds that commit, tags it, and publishes the release. From the command line: `gh workflow run build.yml -f version=v1.0.0`. Leave the version empty to only build.
+
 ## Pins
 
 Pins are set in `include/config.h` and match the KeiMesh V0.1 schematic:
